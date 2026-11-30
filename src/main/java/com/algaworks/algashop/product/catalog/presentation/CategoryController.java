@@ -18,6 +18,10 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
+import static com.algaworks.algashop.product.catalog.infrastructure.security.SecurityAnnotations.CanReadCategories;
+import static com.algaworks.algashop.product.catalog.infrastructure.security.SecurityAnnotations.CanWriteCategories;
+
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/categories")
@@ -29,6 +33,7 @@ public class CategoryController {
     private final CategoryQueryService categoryQueryService;
 
     @GetMapping
+    @CanReadCategories
     public ResponseEntity<PageModel<CategoryDetailOutput>> filter(CategoryFilter categoryFilter,
                                                                   WebRequest webRequest) {
 
@@ -53,11 +58,13 @@ public class CategoryController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @CanWriteCategories
     public CategoryDetailOutput create(@RequestBody @Valid CategoryInput input){
         UUID categoryId = categoryManagementApplicationService.create(input);
         return categoryQueryService.findById(categoryId);
     }
     @GetMapping("/{categoryId}")
+    @CanReadCategories
     public ResponseEntity<CategoryDetailOutput> findById(@PathVariable UUID categoryId) {
         CategoryDetailOutput category = categoryQueryService.findById(categoryId);
         return ResponseEntity
@@ -69,6 +76,7 @@ public class CategoryController {
     }
 
     @PutMapping("/{categoryId}")
+    @CanWriteCategories
     public CategoryDetailOutput update(@PathVariable UUID categoryId,
                                       @RequestBody @Valid CategoryInput input) {
         categoryManagementApplicationService.update(categoryId, input);
@@ -77,6 +85,7 @@ public class CategoryController {
 
     @DeleteMapping("/{categoryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @CanWriteCategories
     public void delete(@PathVariable UUID categoryId) {
         categoryManagementApplicationService.disable(categoryId);
     }

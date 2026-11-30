@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+import static com.algaworks.algashop.product.catalog.infrastructure.security.SecurityAnnotations.CanReadProducts;
+import static com.algaworks.algashop.product.catalog.infrastructure.security.SecurityAnnotations.CanWriteProducts;
+
 @RestController
 @RequestMapping("/api/v1/products/{productId}/images")
 @RequiredArgsConstructor
@@ -24,6 +27,7 @@ public class ProductImagesController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @CanWriteProducts
     public ImageOutput create(@PathVariable UUID productId,
                               @RequestBody @Valid ImageInput input) {
         return managementService.create(productId, input);
@@ -31,22 +35,26 @@ public class ProductImagesController {
 
     @DeleteMapping("{imageId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @CanWriteProducts
     public void delete(@PathVariable UUID productId, @PathVariable UUID imageId) {
         managementService.delete(productId, imageId);
     }
 
     @PutMapping("{imageId}/primary")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @CanWriteProducts
     public void primary(@PathVariable UUID productId, @PathVariable UUID imageId) {
         managementService.primary(productId, imageId);
     }
 
     @GetMapping
+    @CanReadProducts
     public List<ImageOutput> getAll(@PathVariable UUID productId) {
         return queryService.getAllImages(productId);
     }
 
     @GetMapping("{imageId}")
+    @CanReadProducts
     public ImageOutput getOne(@PathVariable UUID productId, @PathVariable UUID imageId) {
         return queryService.getImage(productId, imageId);
     }
